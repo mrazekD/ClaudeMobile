@@ -1,12 +1,13 @@
 const CACHE = 'housing-calc-v1';
-const ASSETS = [
-  '/index.html',
-  '/manifest.json',
-  '/icons/icon-192.png',
-  '/icons/icon-512.png',
-];
 
 self.addEventListener('install', e => {
+  const base = self.registration.scope;
+  const ASSETS = [
+    base,
+    base + 'manifest.json',
+    base + 'icons/icon-192.png',
+    base + 'icons/icon-512.png',
+  ];
   e.waitUntil(
     caches.open(CACHE).then(c => c.addAll(ASSETS))
   );
