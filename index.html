@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kalkulačka nákladů na bydlení</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f0f4f8;
+      --surface: #ffffff;
+      --surface2: #f8fafc;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-light: #dbeafe;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --text: #1e293b;
+      --muted: #64748b;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06);
+      --shadow-lg: 0 4px 16px rgba(0,0,0,0.10);
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    header h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    header p {
+      font-size: 0.875rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      user-select: none;
+      background: var(--surface2);
+    }
+    .card-header .icon { font-size: 1.2rem; }
+    .card-header h2 {
+      flex: 1;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+    .card-header .section-total {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--primary);
+    }
+    .card-header .chevron {
+      font-size: 0.75rem;
+      color: var(--muted);
+      transition: transform 0.2s;
+    }
+    .card-header.collapsed .chevron { transform: rotate(-90deg); }
+
+    .card-body { padding: 12px 16px; }
+    .card-body.hidden { display: none; }
+
+    .field {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .field:last-child { border-bottom: none; }
+
+    .field label {
+      font-size: 0.875rem;
+      color: var(--text);
+    }
+    .field .hint {
+      font-size: 0.75rem;
+      color: var(--muted);
+      grid-column: 1 / -1;
+      margin-top: -4px;
+    }
+
+    .input-wrap {
+      display: flex;
+      align-items: center;
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      width: 140px;
+    }
+    .input-wrap:focus-within {
+      border-color: var(--primary);
+    }
+    .input-wrap input {
+      border: none;
+      background: transparent;
+      padding: 7px 8px;
+      font-size: 0.9rem;
+      width: 100%;
+      text-align: right;
+      outline: none;
+      color: var(--text);
+    }
+    .input-wrap input::-webkit-inner-spin-button,
+    .input-wrap input::-webkit-outer-spin-button { opacity: 1; }
+    .input-wrap .unit {
+      padding: 0 8px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      white-space: nowrap;
+      border-left: 1px solid var(--border);
+      background: var(--surface);
+      align-self: stretch;
+      display: flex;
+      align-items: center;
+    }
+
+    .toggle-row {
+      display: flex;
+      gap: 0;
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .toggle-row button {
+      flex: 1;
+      padding: 7px 4px;
+      font-size: 0.8rem;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      color: var(--muted);
+      transition: all 0.15s;
+    }
+    .toggle-row button.active {
+      background: var(--primary);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    /* Summary */
+    .summary-card {
+      background: var(--primary);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-lg);
+      padding: 20px 16px;
+      margin-bottom: 16px;
+      color: #fff;
+      text-align: center;
+    }
+    .summary-card .label {
+      font-size: 0.85rem;
+      opacity: 0.8;
+      margin-bottom: 4px;
+    }
+    .summary-card .amount {
+      font-size: 2.2rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+    .summary-card .per-day {
+      font-size: 0.85rem;
+      opacity: 0.75;
+      margin-top: 4px;
+    }
+
+    .breakdown {
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+    .breakdown h3 {
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .breakdown-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 0;
+    }
+    .bar-wrap {
+      flex: 1;
+      height: 8px;
+      background: var(--bg);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.4s ease;
+    }
+    .breakdown-item .b-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      width: 110px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .breakdown-item .b-value {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text);
+      width: 80px;
+      text-align: right;
+    }
+
+    .tip {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      font-size: 0.8rem;
+      color: #92400e;
+      margin-bottom: 16px;
+      display: flex;
+      gap: 8px;
+    }
+    .tip .tip-icon { flex-shrink: 0; }
+
+    .income-warning {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      font-size: 0.8rem;
+      color: var(--danger);
+      margin-bottom: 16px;
+      display: none;
+    }
+    .income-warning.show { display: block; }
+
+    footer {
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--muted);
+      padding-bottom: 16px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🏠 Náklady na bydlení</h1>
+  <p>Vypočítejte celkové měsíční výdaje</p>
+</header>
+
+<!-- Shrnutí -->
+<div class="summary-card">
+  <div class="label">Celkové měsíční náklady</div>
+  <div class="amount" id="total">0 Kč</div>
+  <div class="per-day" id="per-day">0 Kč / den</div>
+</div>
+
+<div class="income-warning" id="income-warning">
+  ⚠️ Náklady na bydlení překračují doporučených 30 % příjmu. Zvažte úpravu rozpočtu.
+</div>
+
+<!-- Graf rozložení -->
+<div class="breakdown">
+  <h3>Rozložení nákladů</h3>
+  <div id="breakdown-list"></div>
+</div>
+
+<!-- 1. Nájem / Hypotéka -->
+<div class="card">
+  <div class="card-header" onclick="toggle(this)">
+    <span class="icon">🏡</span>
+    <h2>Nájem / Hypotéka</h2>
+    <span class="section-total" id="s1-total">0 Kč</span>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="card-body" id="s1-body">
+
+    <div class="field">
+      <label>Typ bydlení</label>
+      <div class="toggle-row" id="housing-type">
+        <button class="active" onclick="setType('rent',this)">Nájem</button>
+        <button onclick="setType('mortgage',this)">Hypotéka</button>
+      </div>
+    </div>
+
+    <div class="field" id="rent-row">
+      <label>Měsíční nájem</label>
+      <div class="input-wrap">
+        <input type="number" id="rent" value="12000" min="0" oninput="calc()" />
+        <span class="unit">Kč</span>
+      </div>
+    </div>
+
+    <div class="field" id="mortgage-row" style="display:none">
+      <label>Splátka hypotéky</label>
+      <div class="input-wrap">
+        <input type="number" id="mortgage" value="15000" min="0" oninput="calc()" />
+        <span class="unit">Kč</span>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Záloha / Depozit</label>
+      <div class="input-wrap">
+        <input type="number" id="deposit" value="0" min="0" oninput="calc()" />
+        <span class="unit">Kč</span>
+      </div>
+      <span class="hint">Rozloženo na 12 měsíců</span>
+    </div>
+
+  </div>
+</div>
+
+<!-- 2. Energie a služby -->
+<div class="card">
+  <div class="card-header" onclick="toggle(this)">
+    <span class="icon">⚡</span>
+    <h2>Energie a služby</h2>
+    <span class="section-total" id="s2-total">0 Kč</span>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="card-body" id="s2-body">
+
+    <div class="field">
+      <label>Elektřina</label>
+      <div class="input-wrap">
+        <input type="number" id="electricity" value="1500" min="0" oninput="calc()" />
+        <span class="unit">Kč</span>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Plyn / topení</label>
+      <div class="input-wrap">
+        <input type="number" id="gas" value="1200" min="0" oninput="calc()" />
+        <span class="unit">Kč</span>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Vodné a stočné</label>
+      <div class="input-wrap">
+        <input type="number" id="water" value="500" min="0" oninput="calc()" />
+        <span class="unit">Kč</span>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Internet</label>
+      <div class="input-wrap">
+        <input type="number" id="internet" value="600" min="0" oninput="calc()" />
+        <span class="unit">Kč</span>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Televize / média</label>
+      <div class="input-wrap">
+        <input type="number" id="tv" value="200" min="0" oninput="calc()" />
+        <span class="unit">Kč</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- 3. Poplatky -->
+<div class="card">
+  <div class="card-header" onclick="toggle(this)">
+    <span class="icon">📋</span>
+    <h2>Poplatky a správa</h2>
+    <span class="section-total" id="s3-total">0 Kč</span>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="card-body" id="s3-body">
+
+    <div class="field">
+      <label>Fond oprav (SVJ/BD)</label>
+      <div class="input-wrap">
+        <input type="number" id="repair-fund" value="800" min="0" oninput="calc()" />
+        <span class="unit">Kč</span>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Správce / správní poplatek</label>
+      <div class="input-wrap">
+        <input type="number" id="mgmt" value="0" min="0" oninput="calc()" />
+        <span class="unit">Kč</span>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Daň z nemovitosti</label>
+      <div class="input-wrap">
+        <input type="number" id="property-tax" value="0" min="0" oninput="calc()" />
+        <span class="unit">Kč/rok</span>
+      </div>
+      <span class="hint">Automaticky přepočítáno na měsíc</span>
+    </div>
+
+    <div class="field">
+      <label>Pojištění domácnosti</label>
+      <div class="input-wrap">
+        <input type="number" id="insurance" value="300" min="0" oninput="calc()" />
+        <span class="unit">Kč</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- 4. Doprava a parkování -->
+<div class="card">
+  <div class="card-header" onclick="toggle(this)">
+    <span class="icon">🚗</span>
+    <h2>Doprava a parkování</h2>
+    <span class="section-total" id="s4-total">0 Kč</span>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="card-body" id="s4-body">
+
+    <div class="field">
+      <label>Parkování / garáž</label>
+      <div class="input-wrap">
+        <input type="number" id="parking" value="0" min="0" oninput="calc()" />
+        <span class="unit">Kč</span>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>MHD / průkazka</label>
+      <div class="input-wrap">
+        <input type="number" id="transit" value="0" min="0" oninput="calc()" />
+        <span class="unit">Kč</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- 5. Ostatní -->
+<div class="card">
+  <div class="card-header" onclick="toggle(this)">
+    <span class="icon">📦</span>
+    <h2>Ostatní výdaje</h2>
+    <span class="section-total" id="s5-total">0 Kč</span>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="card-body" id="s5-body">
+
+    <div class="field">
+      <label>Úklid / úklidová firma</label>
+      <div class="input-wrap">
+        <input type="number" id="cleaning" value="0" min="0" oninput="calc()" />
+        <span class="unit">Kč</span>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Domácí mazlíčci</label>
+      <div class="input-wrap">
+        <input type="number" id="pets" value="0" min="0" oninput="calc()" />
+        <span class="unit">Kč</span>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Rezerva na opravy</label>
+      <div class="input-wrap">
+        <input type="number" id="repairs" value="500" min="0" oninput="calc()" />
+        <span class="unit">Kč</span>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Jiné výdaje</label>
+      <div class="input-wrap">
+        <input type="number" id="other" value="0" min="0" oninput="calc()" />
+        <span class="unit">Kč</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Příjem pro srovnání -->
+<div class="card">
+  <div class="card-header" onclick="toggle(this)">
+    <span class="icon">💰</span>
+    <h2>Příjem (pro srovnání)</h2>
+    <span class="section-total" id="s6-total" style="color: var(--success)"></span>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="card-body" id="s6-body">
+
+    <div class="field">
+      <label>Čistý měsíční příjem</label>
+      <div class="input-wrap">
+        <input type="number" id="income" value="40000" min="0" oninput="calc()" />
+        <span class="unit">Kč</span>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Podíl bydlení na příjmu</label>
+      <div class="input-wrap" style="background:transparent;border:none;">
+        <input type="text" id="income-pct" value="—" readonly
+          style="text-align:right;font-weight:700;font-size:1rem;" />
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="tip">
+  <span class="tip-icon">💡</span>
+  <span>Doporučení: náklady na bydlení by neměly překračovat <strong>30 %</strong> čistého měsíčního příjmu.</span>
+</div>
+
+<footer>Kalkulačka nákladů na bydlení &copy; 2026</footer>
+
+<script>
+  const COLORS = ['#2563eb','#16a34a','#f59e0b','#ef4444','#8b5cf6','#0891b2'];
+
+  let housingType = 'rent';
+
+  function setType(type, btn) {
+    housingType = type;
+    document.querySelectorAll('#housing-type button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('rent-row').style.display = type === 'rent' ? '' : 'none';
+    document.getElementById('mortgage-row').style.display = type === 'mortgage' ? '' : 'none';
+    calc();
+  }
+
+  function v(id) {
+    return parseFloat(document.getElementById(id).value) || 0;
+  }
+
+  function fmt(n) {
+    return new Intl.NumberFormat('cs-CZ', { maximumFractionDigits: 0 }).format(Math.round(n)) + ' Kč';
+  }
+
+  function calc() {
+    const housing = housingType === 'rent' ? v('rent') : v('mortgage');
+    const deposit = v('deposit') / 12;
+
+    const s1 = housing + deposit;
+    const s2 = v('electricity') + v('gas') + v('water') + v('internet') + v('tv');
+    const s3 = v('repair-fund') + v('mgmt') + v('property-tax') / 12 + v('insurance');
+    const s4 = v('parking') + v('transit');
+    const s5 = v('cleaning') + v('pets') + v('repairs') + v('other');
+
+    const total = s1 + s2 + s3 + s4 + s5;
+
+    document.getElementById('total').textContent = fmt(total);
+    document.getElementById('per-day').textContent = fmt(total / 30.4) + ' / den';
+
+    document.getElementById('s1-total').textContent = fmt(s1);
+    document.getElementById('s2-total').textContent = fmt(s2);
+    document.getElementById('s3-total').textContent = fmt(s3);
+    document.getElementById('s4-total').textContent = fmt(s4);
+    document.getElementById('s5-total').textContent = fmt(s5);
+
+    const income = v('income');
+    if (income > 0) {
+      const pct = (total / income) * 100;
+      document.getElementById('income-pct').value = pct.toFixed(1) + ' %';
+      document.getElementById('s6-total').textContent = pct.toFixed(1) + ' % příjmu';
+      document.getElementById('income-warning').classList.toggle('show', pct > 30);
+    } else {
+      document.getElementById('income-pct').value = '—';
+      document.getElementById('s6-total').textContent = '';
+      document.getElementById('income-warning').classList.remove('show');
+    }
+
+    // Breakdown chart
+    const sections = [
+      { label: 'Nájem/Hypotéka', value: s1 },
+      { label: 'Energie a služby', value: s2 },
+      { label: 'Poplatky a správa', value: s3 },
+      { label: 'Doprava', value: s4 },
+      { label: 'Ostatní', value: s5 },
+    ].filter(s => s.value > 0);
+
+    const list = document.getElementById('breakdown-list');
+    list.innerHTML = '';
+
+    if (total === 0) {
+      list.innerHTML = '<p style="font-size:0.8rem;color:var(--muted);text-align:center;padding:8px 0;">Zadejte hodnoty pro zobrazení grafu</p>';
+      return;
+    }
+
+    sections.forEach((s, i) => {
+      const pct = (s.value / total) * 100;
+      const row = document.createElement('div');
+      row.className = 'breakdown-item';
+      row.innerHTML = `
+        <span class="b-label">${s.label}</span>
+        <div class="bar-wrap">
+          <div class="bar-fill" style="width:${pct}%;background:${COLORS[i % COLORS.length]}"></div>
+        </div>
+        <span class="b-value">${fmt(s.value)}</span>
+      `;
+      list.appendChild(row);
+    });
+  }
+
+  function toggle(header) {
+    const bodyId = header.id.replace('header', 'body');
+    // find sibling card-body
+    const body = header.nextElementSibling;
+    if (!body) return;
+    body.classList.toggle('hidden');
+    header.classList.toggle('collapsed');
+  }
+
+  calc();
+</script>
+</body>
+</html>
