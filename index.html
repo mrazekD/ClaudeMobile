@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Toilet Paper Heroes</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        header {
+            text-align: center;
+            padding: 2rem 1rem;
+            color: white;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .tp-icon {
+            font-size: 4rem;
+            display: block;
+            margin-bottom: 0.5rem;
+            animation: roll 3s ease-in-out infinite;
+        }
+
+        @keyframes roll {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(15deg); }
+            75% { transform: rotate(-15deg); }
+        }
+
+        header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            padding: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .stat {
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 1rem 1.5rem;
+            color: white;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            opacity: 0.9;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+
+        .add-section {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+
+        .add-section h2 {
+            margin-bottom: 1rem;
+            color: #764ba2;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 0.75rem;
+            margin-bottom: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .form-row input, .form-row select {
+            flex: 1;
+            min-width: 150px;
+            padding: 0.75rem 1rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .form-row input:focus, .form-row select:focus {
+            outline: none;
+            border-color: #764ba2;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 0.75rem 2rem;
+            border-radius: 10px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-weight: 600;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(118, 75, 162, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .heroes-list {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .hero-card {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: transform 0.3s;
+            animation: slideIn 0.4s ease-out;
+        }
+
+        .hero-card:hover {
+            transform: translateY(-3px);
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hero-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            flex-shrink: 0;
+        }
+
+        .hero-info {
+            flex: 1;
+        }
+
+        .hero-name {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .hero-message {
+            color: #666;
+            margin-top: 0.25rem;
+            font-style: italic;
+        }
+
+        .hero-meta {
+            display: flex;
+            gap: 0.75rem;
+            margin-top: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .hero-badge {
+            font-size: 0.8rem;
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .badge-rolls {
+            background: #fff3e0;
+            color: #e65100;
+        }
+
+        .badge-date {
+            background: #e8eaf6;
+            color: #283593;
+        }
+
+        .hero-thanks {
+            text-align: right;
+            flex-shrink: 0;
+        }
+
+        .thanks-btn {
+            background: none;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 0.5rem 0.75rem;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.3s;
+        }
+
+        .thanks-btn:hover {
+            border-color: #e91e63;
+            background: #fce4ec;
+        }
+
+        .thanks-btn.thanked {
+            border-color: #e91e63;
+            background: #fce4ec;
+        }
+
+        .thanks-count {
+            font-size: 0.85rem;
+            color: #888;
+            margin-top: 0.25rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: white;
+            opacity: 0.8;
+        }
+
+        .empty-state .tp-icon {
+            font-size: 5rem;
+        }
+
+        .celebration {
+            position: fixed;
+            pointer-events: none;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1000;
+            overflow: hidden;
+        }
+
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            border-radius: 2px;
+            animation: confettiFall 3s ease-out forwards;
+        }
+
+        @keyframes confettiFall {
+            0% {
+                transform: translateY(-10vh) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(110vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        .rank-badge {
+            position: absolute;
+            top: -5px;
+            left: -5px;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.9rem;
+            color: white;
+        }
+
+        .hero-card {
+            position: relative;
+        }
+
+        .rank-1 { background: linear-gradient(135deg, #FFD700, #FFA000); }
+        .rank-2 { background: linear-gradient(135deg, #C0C0C0, #9E9E9E); }
+        .rank-3 { background: linear-gradient(135deg, #CD7F32, #A0522D); }
+
+        footer {
+            text-align: center;
+            padding: 2rem;
+            color: rgba(255,255,255,0.7);
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <span class="tp-icon">🧻</span>
+    <h1>Toilet Paper Heroes</h1>
+    <p>Celebrating the legends who saved someone's day with a roll when they needed it most!</p>
+</header>
+
+<div class="stats-bar">
+    <div class="stat">
+        <div class="stat-number" id="totalHeroes">0</div>
+        <div class="stat-label">Heroes</div>
+    </div>
+    <div class="stat">
+        <div class="stat-number" id="totalRolls">0</div>
+        <div class="stat-label">Rolls Donated</div>
+    </div>
+    <div class="stat">
+        <div class="stat-number" id="totalSaved">0</div>
+        <div class="stat-label">Butts Saved</div>
+    </div>
+</div>
+
+<div class="container">
+    <div class="add-section">
+        <h2>🏆 Honor a Toilet Paper Hero</h2>
+        <div class="form-row">
+            <input type="text" id="heroName" placeholder="Hero's name" maxlength="50">
+            <input type="number" id="rollCount" placeholder="Rolls donated" min="1" max="999" value="1">
+        </div>
+        <div class="form-row">
+            <input type="text" id="heroMessage" placeholder="How did they save you? (optional)" maxlength="200">
+        </div>
+        <div class="form-row">
+            <select id="heroEmoji">
+                <option value="🦸">🦸 Superhero</option>
+                <option value="👼">👼 Angel</option>
+                <option value="🧙">🧙 Wizard</option>
+                <option value="🤠">🤠 Cowboy</option>
+                <option value="🥷">🥷 Ninja</option>
+                <option value="👑">👑 Royalty</option>
+                <option value="🧑‍🚀">🧑‍🚀 Astronaut</option>
+                <option value="🏋️">🏋️ Strongperson</option>
+            </select>
+            <button class="btn" onclick="addHero()">Celebrate Hero! 🎉</button>
+        </div>
+    </div>
+
+    <div id="heroesList" class="heroes-list"></div>
+
+    <div id="emptyState" class="empty-state">
+        <span class="tp-icon">🧻</span>
+        <h2>No heroes yet!</h2>
+        <p>Be the first to honor someone who saved your behind.</p>
+    </div>
+</div>
+
+<div id="celebration" class="celebration"></div>
+
+<footer>
+    Made with 🧻 and gratitude &mdash; Because not all heroes wear capes, some carry rolls.
+</footer>
+
+<script>
+    const STORAGE_KEY = 'tp-heroes';
+
+    function loadHeroes() {
+        const data = localStorage.getItem(STORAGE_KEY);
+        return data ? JSON.parse(data) : [];
+    }
+
+    function saveHeroes(heroes) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(heroes));
+    }
+
+    function addHero() {
+        const nameInput = document.getElementById('heroName');
+        const rollInput = document.getElementById('rollCount');
+        const messageInput = document.getElementById('heroMessage');
+        const emojiSelect = document.getElementById('heroEmoji');
+
+        const name = nameInput.value.trim();
+        if (!name) {
+            nameInput.style.borderColor = '#e91e63';
+            nameInput.focus();
+            setTimeout(() => nameInput.style.borderColor = '#e0e0e0', 2000);
+            return;
+        }
+
+        const hero = {
+            id: Date.now(),
+            name: name,
+            rolls: parseInt(rollInput.value) || 1,
+            message: messageInput.value.trim(),
+            emoji: emojiSelect.value,
+            thanks: 0,
+            date: new Date().toLocaleDateString()
+        };
+
+        const heroes = loadHeroes();
+        heroes.unshift(hero);
+        saveHeroes(heroes);
+
+        nameInput.value = '';
+        rollInput.value = '1';
+        messageInput.value = '';
+
+        renderHeroes();
+        launchCelebration();
+    }
+
+    function thankHero(id) {
+        const heroes = loadHeroes();
+        const hero = heroes.find(h => h.id === id);
+        if (hero) {
+            hero.thanks++;
+            saveHeroes(heroes);
+            renderHeroes();
+        }
+    }
+
+    function renderHeroes() {
+        const heroes = loadHeroes();
+        const list = document.getElementById('heroesList');
+        const emptyState = document.getElementById('emptyState');
+
+        const totalHeroes = heroes.length;
+        const totalRolls = heroes.reduce((sum, h) => sum + h.rolls, 0);
+
+        document.getElementById('totalHeroes').textContent = totalHeroes;
+        document.getElementById('totalRolls').textContent = totalRolls;
+        document.getElementById('totalSaved').textContent = totalRolls;
+
+        if (heroes.length === 0) {
+            list.innerHTML = '';
+            emptyState.style.display = 'block';
+            return;
+        }
+
+        emptyState.style.display = 'none';
+
+        const sorted = [...heroes].sort((a, b) => b.rolls - a.rolls);
+
+        list.innerHTML = sorted.map((hero, index) => {
+            const rankBadge = index < 3
+                ? `<div class="rank-badge rank-${index + 1}">${index === 0 ? '👑' : index === 1 ? '🥈' : '🥉'}</div>`
+                : '';
+
+            const bgColors = [
+                'background: linear-gradient(135deg, #fff9c4, #fff3e0)',
+                'background: linear-gradient(135deg, #e8eaf6, #f3e5f5)',
+                'background: linear-gradient(135deg, #e0f7fa, #e8f5e9)',
+                'background: linear-gradient(135deg, #fce4ec, #f3e5f5)',
+                'background: linear-gradient(135deg, #e8f5e9, #e0f2f1)',
+            ];
+
+            const avatarBg = bgColors[index % bgColors.length];
+
+            const escapedName = hero.name.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            const escapedMessage = hero.message
+                ? hero.message.replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                : '';
+
+            return `
+                <div class="hero-card">
+                    ${rankBadge}
+                    <div class="hero-avatar" style="${avatarBg}">
+                        ${hero.emoji}
+                    </div>
+                    <div class="hero-info">
+                        <div class="hero-name">${escapedName}</div>
+                        ${escapedMessage ? `<div class="hero-message">"${escapedMessage}"</div>` : ''}
+                        <div class="hero-meta">
+                            <span class="hero-badge badge-rolls">🧻 ${hero.rolls} roll${hero.rolls > 1 ? 's' : ''}</span>
+                            <span class="hero-badge badge-date">📅 ${hero.date}</span>
+                        </div>
+                    </div>
+                    <div class="hero-thanks">
+                        <button class="thanks-btn ${hero.thanks > 0 ? 'thanked' : ''}" onclick="thankHero(${hero.id})">
+                            🙏
+                        </button>
+                        <div class="thanks-count">${hero.thanks}</div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function launchCelebration() {
+        const container = document.getElementById('celebration');
+        const colors = ['#FFD700', '#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4', '#FFEAA7', '#DDA0DD', '#98D8C8'];
+        const tpEmojis = ['🧻', '🎉', '🏆', '⭐', '💫', '🌟'];
+
+        for (let i = 0; i < 50; i++) {
+            const confetti = document.createElement('div');
+            confetti.className = 'confetti';
+            confetti.style.left = Math.random() * 100 + '%';
+            confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+            confetti.style.animationDelay = Math.random() * 2 + 's';
+            confetti.style.animationDuration = (2 + Math.random() * 2) + 's';
+
+            if (Math.random() > 0.7) {
+                confetti.style.width = 'auto';
+                confetti.style.height = 'auto';
+                confetti.style.background = 'none';
+                confetti.style.fontSize = '1.5rem';
+                confetti.textContent = tpEmojis[Math.floor(Math.random() * tpEmojis.length)];
+            }
+
+            container.appendChild(confetti);
+        }
+
+        setTimeout(() => {
+            container.innerHTML = '';
+        }, 4000);
+    }
+
+    document.getElementById('heroName').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') addHero();
+    });
+
+    renderHeroes();
+</script>
+
+</body>
+</html>
